@@ -1,101 +1,172 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { profile, loading, signIn } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Si ya hay sesión activa, redirigir
+  useEffect(() => {
+    if (!loading && profile) {
+      router.push(profile.rol === "gerente" ? "/dashboard/gerente" : "/dashboard/vendedor");
+    }
+  }, [profile, loading, router]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    const err = await signIn(email, password);
+    if (err) {
+      setError("Correo o contraseña incorrectos. Intenta de nuevo.");
+      setSubmitting(false);
+    }
+    // Si login OK, useEffect redirige automáticamente
+  }
+
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: "100vh", display: "flex", alignItems: "center",
+        justifyContent: "center", background: "#0a0a1a",
+      }}>
+        <div style={{ color: "#a78bfa", fontSize: 28 }}>👽</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div style={{
+      minHeight: "100vh", display: "flex", alignItems: "center",
+      justifyContent: "center", background: "#0a0a1a", position: "relative", overflow: "hidden",
+    }}>
+      {/* Estrellas */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        {[...Array(80)].map((_, i) => (
+          <div key={i} style={{
+            position: "absolute", borderRadius: "50%", background: "#fff",
+            width: i % 3 === 0 ? 2 : 1, height: i % 3 === 0 ? 2 : 1,
+            top: ((i * 137.5) % 100) + "%",
+            left: ((i * 97.3) % 100) + "%",
+            opacity: i % 4 === 0 ? 0.5 : 0.15,
+          }} />
+        ))}
+      </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {/* Glow */}
+      <div style={{
+        position: "absolute", top: "50%", left: "50%",
+        transform: "translate(-50%,-50%)",
+        width: 400, height: 400, borderRadius: "50%",
+        background: "rgba(124,58,237,0.12)", filter: "blur(80px)",
+        pointerEvents: "none",
+      }} />
+
+      {/* Card */}
+      <div style={{
+        position: "relative", zIndex: 10,
+        width: "100%", maxWidth: 420, margin: "0 16px",
+        background: "rgba(15,15,42,0.9)",
+        border: "1px solid rgba(124,58,237,0.3)",
+        borderRadius: 20, padding: 36,
+        backdropFilter: "blur(20px)",
+      }}>
+        {/* Logo */}
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 8 }}>
+            <div style={{
+              width: 42, height: 42, borderRadius: 12,
+              background: "#7c3aed", display: "flex",
+              alignItems: "center", justifyContent: "center", fontSize: 22,
+            }}>👽</div>
+            <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: 4, color: "#fff" }}>
+              ALIENS AI
+            </span>
+          </div>
+          <p style={{ color: "#a0a0c0", fontSize: 13, margin: 0 }}>
+            La tripulación inteligente de tu CRM
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div>
+            <label style={{ color: "#fff", fontSize: 13, fontWeight: 500, display: "block", marginBottom: 6 }}>
+              Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="tu@empresa.com"
+              required
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#1a1a3e", border: "1px solid rgba(124,58,237,0.3)",
+                borderRadius: 10, color: "#fff", fontSize: 14, outline: "none",
+                boxSizing: "border-box",
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ color: "#fff", fontSize: 13, fontWeight: 500, display: "block", marginBottom: 6 }}>
+              Contraseña
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              style={{
+                width: "100%", padding: "12px 14px",
+                background: "#1a1a3e", border: "1px solid rgba(124,58,237,0.3)",
+                borderRadius: 10, color: "#fff", fontSize: 14, outline: "none",
+                boxSizing: "border-box",
+              }}
+            />
+          </div>
+
+          {error && (
+            <div style={{
+              padding: "10px 14px", borderRadius: 8,
+              background: "rgba(220,38,38,0.12)",
+              border: "1px solid rgba(220,38,38,0.3)",
+              color: "#f87171", fontSize: 13,
+            }}>
+              ⚠️ {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            style={{
+              width: "100%", padding: "13px",
+              background: submitting ? "rgba(124,58,237,0.5)" : "linear-gradient(135deg, #7c3aed, #5b21b6)",
+              border: "none", borderRadius: 10,
+              color: "#fff", fontSize: 15, fontWeight: 700,
+              cursor: submitting ? "default" : "pointer",
+              marginTop: 4,
+            }}
+          >
+            {submitting ? "Entrando..." : "Iniciar sesión →"}
+          </button>
+        </form>
+
+        <p style={{ textAlign: "center", marginTop: 20, fontSize: 12, color: "#a0a0c0" }}>
+          ¿Olvidaste tu contraseña?{" "}
+          <span style={{ color: "#7c3aed", cursor: "pointer" }}>Recupérala aquí</span>
+        </p>
+      </div>
     </div>
   );
 }
